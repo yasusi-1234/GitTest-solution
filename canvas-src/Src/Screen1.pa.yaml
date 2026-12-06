@@ -1,11 +1,3 @@
-# ************************************************************************************************
-# Warning: YAML source code for Canvas Apps should only be used to review changes made within Power Apps Studio and for minor edits (Preview).
-# Use the maker portal to create and edit your Power Apps.
-# 
-# The schema file for Canvas Apps is available at https://go.microsoft.com/fwlink/?linkid=2304907
-# 
-# For more information, visit https://go.microsoft.com/fwlink/?linkid=2292623
-# ************************************************************************************************
 Screens:
   Screen1:
     Properties:
@@ -13,7 +5,7 @@ Screens:
       LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
     Children:
       - ScreenContainer1:
-          Control: GroupContainer@1.5.0
+          Control: GroupContainer
           Variant: AutoLayout
           Properties:
             Fill: =RGBA(245, 245, 245, 1)
@@ -28,7 +20,7 @@ Screens:
             Width: =Parent.Width
           Children:
             - HeaderContainer1:
-                Control: GroupContainer@1.5.0
+                Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
                   Fill: =RGBA(255, 255, 255, 1)
@@ -47,7 +39,7 @@ Screens:
                   RadiusTopLeft: =8
                   RadiusTopRight: =8
             - MainContainer1:
-                Control: GroupContainer@1.5.0
+                Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
                   Fill: =RGBA(255, 255, 255, 1)
@@ -64,8 +56,116 @@ Screens:
                   RadiusTopLeft: =8
                   RadiusTopRight: =8
                 Children:
+                  - ColumnHeaderContainer1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        Fill: =RGBA(238, 238, 238, 1)
+                        FillPortions: =0
+                        Height: =36
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =12
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =4
+                        PaddingLeft: =12
+                        PaddingRight: =12
+                        PaddingTop: =4
+                        Width: =Parent.Width
+                      Children:
+                        - lblHeaderTitle1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =2
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="作業内容"
+                              Wrap: =false
+                        - lblHeaderStatus1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="状態"
+                              Wrap: =false
+                        - lblHeaderPriority1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="優先度"
+                              Wrap: =false
+                        - lblHeaderAssignee1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="担当者"
+                              Wrap: =false
+                        - lblHeaderDueDate1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FillPortions: =1
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="期限"
+                              Wrap: =false
+                        - lblHeaderIndex1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="項番"
+                              Width: =40
+                              Wrap: =false
                   - TaskGallery1:
-                      Control: Gallery@2.15.0
+                      Control: Gallery
                       Variant: Vertical
                       Properties:
                         Height: =Parent.Height
@@ -76,7 +176,7 @@ Screens:
                         Width: =Parent.Width
                       Children:
                         - TaskRowContainer1:
-                            Control: GroupContainer@1.5.0
+                            Control: GroupContainer
                             Variant: AutoLayout
                             Properties:
                               BorderColor: =RGBA(230, 230, 230, 1)
@@ -93,7 +193,7 @@ Screens:
                               Width: =Parent.TemplateWidth
                             Children:
                               - lblTaskTitle1:
-                                  Control: ModernText@1.0.0
+                                  Control: ModernText
                                   Properties:
                                     AlignInContainer: =AlignInContainer.Stretch
                                     AutoHeight: =true
@@ -108,7 +208,7 @@ Screens:
                                     Text: =ThisItem.Title
                                     Wrap: =false
                               - lblTaskStatus1:
-                                  Control: ModernText@1.0.0
+                                  Control: ModernText
                                   Properties:
                                     AlignInContainer: =AlignInContainer.Stretch
                                     AutoHeight: =true
@@ -123,7 +223,7 @@ Screens:
                                     Text: =ThisItem.Status.Value
                                     Wrap: =false
                               - lblTaskPriority1:
-                                  Control: ModernText@1.0.0
+                                  Control: ModernText
                                   Properties:
                                     AlignInContainer: =AlignInContainer.Stretch
                                     AutoHeight: =true
@@ -138,7 +238,7 @@ Screens:
                                     Text: =ThisItem.Priority.Value
                                     Wrap: =false
                               - lblTaskAssignee1:
-                                  Control: ModernText@1.0.0
+                                  Control: ModernText
                                   Properties:
                                     AlignInContainer: =AlignInContainer.Stretch
                                     AutoHeight: =true
@@ -153,7 +253,7 @@ Screens:
                                     Text: =ThisItem.Assignee
                                     Wrap: =false
                               - lblTaskDueDate1:
-                                  Control: ModernText@1.0.0
+                                  Control: ModernText
                                   Properties:
                                     AlignInContainer: =AlignInContainer.Stretch
                                     AutoHeight: =true
@@ -167,8 +267,23 @@ Screens:
                                     Size: =14
                                     Text: =Text(ThisItem.DueDate, "yyyy-mm-dd")
                                     Wrap: =false
+                              - lblTaskIndex1:
+                                  Control: ModernText
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    AutoHeight: =true
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =14
+                                    Text: =Text(ThisItem.ID)
+                                    Width: =40
+                                    Wrap: =false
             - FooterContainer1:
-                Control: GroupContainer@1.5.0
+                Control: GroupContainer
                 Variant: AutoLayout
                 Properties:
                   Fill: =RGBA(255, 255, 255, 1)
