@@ -204,8 +204,8 @@ Screens:
                         Items: |-
                           =If(
                               ddPriorityFilter1.Selected.Value = "すべて",
-                              タスク一覧,
-                              Filter(タスク一覧, Priority.Value = ddPriorityFilter1.Selected.Value)
+                              'SharePoint List（タスク一覧）',
+                              Filter('SharePoint List（タスク一覧）', Priority.Value = ddPriorityFilter1.Selected.Value)
                           )
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
