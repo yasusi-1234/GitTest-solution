@@ -1,0 +1,64 @@
+# ============================================================
+#  Power Platform ソリューション デプロイ (手動実行)
+#  GitHub の unpack 済みソースを pack して、対象環境に import する
+#  認証: OIDC / FIC (シークレットレス)
+# ============================================================
+name: Deploy solution (manual)
+
+# --- トリガー: 手動実行のみ (Actions 画面の "Run workflow" ボタン) ---
+on:
+  workflow_dispatch:
+    inputs:
+      # 実行時に managed/unmanaged を選べるようにしておく (既定は unmanaged)
+      packagetype:
+        description: "インポートするソリューションの形式"
+        type: choice
+        default: Unmanaged
+        options:
+          - Unmanaged
+          - Managed
+
+# OIDC で短命トークンを受け取るのに必須の権限
+permissions:
+  id-token: write      # ← Entra にトークンを要求するための権限 (OIDCの肝)
+  contents: read       # ← リポジトリのソースを読む
+
+jobs:
+  deploy:
+    runs-on: windows-latest   # ubuntu-latest でも可。まずは windows で確実に
+
+    env:
+      # --- 以下 3つは GitHub の Variables / Secrets から注入 (yml に直書きしない) ---
+      ENVIRONMENT_URL: ${{ vars.PP_ENVIRONMENT_URL }}   # 例: https://orgf210b86a.crm7.dynamics.com
+      APP_ID:          ${{ vars.PP_APP_ID }}            # Entra アプリ (クライアント) ID
+      TENANT_ID:       ${{ vars.PP_TENANT_ID }}         # テナント ID
+      SOLUTION_NAME:   GitTest                          # ソリューションの一意名
+
+    steps:
+      # --- 1. ソースを取得 ---
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      # --- 2. pac をランナーにインストール (必ず最初のタスク) ---
+      - name: Power Platform CLI をインストール
+        uses: microsoft/powerplatform-actions/actions-install@v1
+
+      # --- 3. unpack 済みソースを .zip に pack (ここが "ランナー上でビルド") ---
+      - name: ソリューションを pack
+        uses: microsoft/powerplatform-actions/pack-solution@v1
+        with:
+          solution-folder: src                                  # unpack されたソースの場所
+          solution-file:   out/${{ env.SOLUTION_NAME }}.zip      # 生成する zip の出力先
+          solution-type:   ${{ github.event.inputs.packagetype }} # 実行時に選んだ形式
+
+      # --- 4. 対象環境に import (OIDC で認証しつつ) ---
+      - name: ソリューションを import
+        uses: microsoft/powerplatform-actions/import-solution@v1
+        with:
+          environment-url: ${{ env.ENVIRONMENT_URL }}
+          app-id:          ${{ env.APP_ID }}
+          tenant-id:       ${{ env.TENANT_ID }}
+          cloud:           Public
+          solution-file:   out/${{ env.SOLUTION_NAME }}.zip
+          force-overwrite: true        # 既存を上書き
+          publish-changes: true        # import 後に発行まで実行
