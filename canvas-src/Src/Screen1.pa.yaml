@@ -28,6 +28,7 @@ Screens:
                   Height: =75
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
                   LayoutMinHeight: =16
                   LayoutMinWidth: =16
                   PaddingBottom: =8
@@ -38,6 +39,37 @@ Screens:
                   RadiusBottomRight: =8
                   RadiusTopLeft: =8
                   RadiusTopRight: =8
+                Children:
+                  - lblFilterPriority1:
+                      Control: ModernText
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FontWeight: =FontWeight.Semibold
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =13
+                        Text: ="優先度"
+                        Wrap: =false
+                  - ddPriorityFilter1:
+                      Control: ModernDropdown
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        Default: |-
+                          ={Value: "すべて"}
+                        ItemDisplayText: =ThisItem.Value
+                        Items: |-
+                          =Table(
+                              {Value: "すべて"},
+                              {Value: "高"},
+                              {Value: "中"},
+                              {Value: "低"}
+                          )
+                        LayoutMinWidth: =140
+                        Width: =140
             - MainContainer1:
                 Control: GroupContainer
                 Variant: AutoLayout
@@ -169,7 +201,12 @@ Screens:
                       Variant: Vertical
                       Properties:
                         Height: =Parent.Height
-                        Items: =タスク一覧
+                        Items: |-
+                          =If(
+                              ddPriorityFilter1.Selected.Value = "すべて",
+                              タスク一覧,
+                              Filter(タスク一覧, Priority.Value = ddPriorityFilter1.Selected.Value)
+                          )
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
                         TemplateSize: =64
