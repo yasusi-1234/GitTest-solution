@@ -1,20 +1,20 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>cr059__17099</Name>
-  <AppVersion>2026-12-20T10:06:29Z</AppVersion>
+  <AppVersion>2026-12-20T11:30:18Z</AppVersion>
   <Status>Ready</Status>
-  <CreatedByClientVersion>3.26112.12.0</CreatedByClientVersion>
-  <MinClientVersion>3.26112.12.0</MinClientVersion>
-  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","publisherVersion":"3.26112.12","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0","coauthoringEnabled":"true","multipleWritersEnabled":"true"}</Tags>
+  <CreatedByClientVersion>3.26121.9.0</CreatedByClientVersion>
+  <MinClientVersion>3.26121.9.0</MinClientVersion>
+  <Tags>{"primaryDeviceWidth":"1366","primaryDeviceHeight":"768","supportsPortrait":"true","supportsLandscape":"true","primaryFormFactor":"Tablet","showStatusBar":"false","publisherVersion":"3.26121.9","minimumRequiredApiVersion":"2.2.0","hasComponent":"false","hasUnlockedComponent":"false","isUnifiedRootApp":"false","m365CopilotSettingValue":"0","coauthoringEnabled":"true","multipleWritersEnabled":"true","sienaVersion":"20261220T100629Z-3.26112.12.0","acceptedCoauthoringTerms":"true"}</Tags>
   <IsCdsUpgraded>0</IsCdsUpgraded>
   <GalleryItemId xsi:nil="true"></GalleryItemId>
   <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
   <DisplayName>タスク一覧表示アプリ_検証用</DisplayName>
-  <Description></Description>
-  <CommitMessage></CommitMessage>
+  <Description xsi:nil="true"></Description>
+  <CommitMessage xsi:nil="true"></CommitMessage>
   <Publisher></Publisher>
   <AuthorizationReferences>[]</AuthorizationReferences>
-  <ConnectionReferences>{"4cc0db72-b922-4b98-a584-b12b4c58fc77":{"id":"/providers/microsoft.powerapps/apis/shared_sharepointonline","displayName":"SharePoint","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1834/1.0.1834.5089/sharepointonline/icon.png","dataSources":["タスク一覧"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{"https://yasutake1.sharepoint.com/sites/jouhousystem":{"dataSources":{"タスク一覧":{"tableName":"39d719be-e800-47b2-9e48-f24dc9fd128a"}}}},"apiTier":"Standard","actions":["providers/PowerPlatform.Governance/Operations/Read"]}}</ConnectionReferences>
+  <ConnectionReferences>{"4cc0db72-b922-4b98-a584-b12b4c58fc77":{"id":"/providers/microsoft.powerapps/apis/shared_sharepointonline","displayName":"SharePoint","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1834/1.0.1834.5089/sharepointonline/icon.png","dataSources":["タスク一覧"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{"https://yasutake1.sharepoint.com/sites/jouhousystem":{"dataSources":{"タスク一覧":{"tableName":"39d719be-e800-47b2-9e48-f24dc9fd128a"}}}},"apiTier":"Standard","actions":["providers/PowerPlatform.Governance/Operations/Read"]},"670eaad2-595c-455d-8bc6-1a6dc7a77444":{"id":"/providers/microsoft.powerapps/apis/shared_logicflows","displayName":"ロジック フロー","iconUri":"https://conn-afd-prod-endpoint-bmc9bqahasf3grgk.b01.azurefd.net/v1.0.1766/1.0.1766.4330/logicflows/icon.png","dataSources":["TestEchoFlow"],"dependencies":[],"dependents":[],"parameterHints":{"workflowName":{"value":"79d15eb3-458e-4801-9ba8-ece0968caa16"},"workflowEntityId":{"value":"fe8fe6db-c3ea-4f77-8121-ec7f629ee7f7"},"workflowDisplayName":{"value":"TestEchoFlow"}},"parameterHintsV2":{"workflowName":{"value":"79d15eb3-458e-4801-9ba8-ece0968caa16"},"workflowEntityId":{"value":"fe8fe6db-c3ea-4f77-8121-ec7f629ee7f7"},"workflowDisplayName":{"value":"TestEchoFlow"}},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{},"apiTier":"Standard","actions":["Run"]}}</ConnectionReferences>
   <DatabaseReferences>{}</DatabaseReferences>
   <AppComponents>[]</AppComponents>
   <AppComponentDependencies>[]</AppComponentDependencies>
@@ -24,7 +24,7 @@
   <AdminControlBypassConsent>0</AdminControlBypassConsent>
   <EmbeddedApp xsi:nil="true"></EmbeddedApp>
   <IntroducedVersion>1.0</IntroducedVersion>
-  <CdsDependencies>{"cdsdependencies":[]}</CdsDependencies>
+  <CdsDependencies>{"cdsdependencies":[{"dependencyid":"fe8fe6db-c3ea-4f77-8121-ec7f629ee7f7","componenttype":29,"componenttypeplatformname":"Workflow"}]}</CdsDependencies>
   <IsCustomizable>1</IsCustomizable>
   <BackgroundImageUri>/CanvasApps/cr059__17099_BackgroundImageUri</BackgroundImageUri>
   <DocumentUri>/CanvasApps/cr059__17099_DocumentUri.msapp</DocumentUri>
