@@ -171,3 +171,5 @@ git push origin master
 - ソリューション本体（`src/`）やエクスポートzipの更新は、本Skillの範囲外。
   ソリューションバージョンを上げたい/配布用zipを作りたい場合は、ユーザーに確認してから
   `pac solution export` → `pac solution unpack` の手順を別途実行する。
+- Power Automateクラウドフローの新規追加は本Skillの範囲外（別Skill: `flow-create-via-solution` を参照）。
+  MCPにはフロー編集機能が無いため、`pac solution pack/import` 経由で追加する。
