@@ -1,0 +1,16 @@
+<environmentvariabledefinition schemaname="ppt_SharePointList">
+  <apiid>/providers/microsoft.powerapps/apis/shared_sharepointonline</apiid>
+  <defaultvalue>d10869f7-2135-47b3-b63c-48af42941d4c</defaultvalue>
+  <displayname default="SharePoint List（タスク一覧）">
+    <label description="SharePoint List（タスク一覧）" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <parameterkey>table</parameterkey>
+  <parentdefinitionid>
+    <schemaname>ppt_SharePointURL</schemaname>
+  </parentdefinitionid>
+  <secretstore>0</secretstore>
+  <type>100000004</type>
+</environmentvariabledefinition>

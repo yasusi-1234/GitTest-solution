@@ -1,7 +1,7 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <CanvasApp xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>cr059__17099</Name>
-  <AppVersion>2026-12-06T13:44:13Z</AppVersion>
+  <AppVersion>2026-12-20T10:06:29Z</AppVersion>
   <Status>Ready</Status>
   <CreatedByClientVersion>3.26112.12.0</CreatedByClientVersion>
   <MinClientVersion>3.26112.12.0</MinClientVersion>
@@ -10,9 +10,9 @@
   <GalleryItemId xsi:nil="true"></GalleryItemId>
   <BackgroundColor>RGBA(0,176,240,1)</BackgroundColor>
   <DisplayName>タスク一覧表示アプリ_検証用</DisplayName>
-  <Description xsi:nil="true"></Description>
-  <CommitMessage xsi:nil="true"></CommitMessage>
-  <Publisher xsi:nil="true"></Publisher>
+  <Description></Description>
+  <CommitMessage></CommitMessage>
+  <Publisher></Publisher>
   <AuthorizationReferences>[]</AuthorizationReferences>
   <ConnectionReferences>{"4cc0db72-b922-4b98-a584-b12b4c58fc77":{"id":"/providers/microsoft.powerapps/apis/shared_sharepointonline","displayName":"SharePoint","iconUri":"https://static.powerapps.com/resource/ppcr/releases/v1.0.1834/1.0.1834.5089/sharepointonline/icon.png","dataSources":["タスク一覧"],"dependencies":[],"dependents":[],"parameterHints":{},"parameterHintsV2":{},"isOnPremiseConnection":false,"bypassConsent":false,"dataSets":{"https://yasutake1.sharepoint.com/sites/jouhousystem":{"dataSources":{"タスク一覧":{"tableName":"39d719be-e800-47b2-9e48-f24dc9fd128a"}}}},"apiTier":"Standard","actions":["providers/PowerPlatform.Governance/Operations/Read"]}}</ConnectionReferences>
   <DatabaseReferences>{}</DatabaseReferences>

@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="ppt_SharePointURL">
+  <apiid>/providers/microsoft.powerapps/apis/shared_sharepointonline</apiid>
+  <defaultvalue>https://yasutake1.sharepoint.com/sites/keieikikaku</defaultvalue>
+  <displayname default="SharePointサイトURL（タスク一覧）">
+    <label description="SharePointサイトURL（タスク一覧）" languagecode="1041" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <parameterkey>dataset</parameterkey>
+  <secretstore>0</secretstore>
+  <type>100000004</type>
+</environmentvariabledefinition>

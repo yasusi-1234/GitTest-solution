@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ImportExportXml version="9.2.26112.154" SolutionPackageVersion="9.2" languagecode="1041" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26112.154" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26112.00154">
+<ImportExportXml version="9.2.26114.166" SolutionPackageVersion="9.2" languagecode="1041" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26114.166" OrganizationSchemaType="Standard" CRMServerServiceabilityVersion="9.2.26114.00166">
   <SolutionManifest>
     <UniqueName>GitTest</UniqueName>
     <LocalizedNames>
@@ -78,6 +78,7 @@
       </Addresses>
     </Publisher>
     <RootComponents>
+      <RootComponent type="29" id="{fe8fe6db-c3ea-4f77-8121-ec7f629ee7f7}" behavior="0" />
       <RootComponent type="300" schemaName="cr059__17099" behavior="0" />
     </RootComponents>
     <MissingDependencies />
