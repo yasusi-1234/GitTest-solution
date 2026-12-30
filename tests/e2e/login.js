@@ -9,7 +9,8 @@ const MIN = 60 * 1000;
 const where = p => { try { const u = new URL(p.url()); return u.host + u.pathname; } catch { return '?'; } };
 (async () => {
   const b = await chromium.launch({ channel: 'chrome', headless: false });
-  const c = await b.newContext({ locale: 'ja-JP', viewport: null });
+  // 保存済みの状態があれば引き継ぐ。切れていれば、画面でサインインし直す
+  const c = await b.newContext({ locale: 'ja-JP', viewport: null, ...(fs.existsSync(OUT) ? { storageState: OUT } : {}) });
   const p = await c.newPage();
   const save = async s => { fs.mkdirSync(path.dirname(OUT), { recursive: true }); await c.storageState({ path: OUT }); console.log('SAVED', s); };
   try {
@@ -28,6 +29,12 @@ const where = p => { try { const u = new URL(p.url()); return u.host + u.pathnam
       await p.goto(APP, { waitUntil: 'domcontentloaded' }).catch(() => {});
       ok = await gallery.waitFor({ timeout: 40000 }).then(() => true, () => false);
       console.log('APP_TRY', i, ok, where(p));
+    }
+    // 3. 枠だけでは許可の前でも表示されるため、1行目に文字が出るまで待つ。許可の画面が出たら人が押す(自動では押さない)
+    if (ok) {
+      console.log('WAITING_FOR_DATA (許可の画面が出たら、内容を確かめて人が押す)');
+      ok = await gallery.locator('[data-control-name="lblTaskTitle1"]').filter({ hasText: /\S/ }).first().waitFor({ timeout: 7 * MIN }).then(() => true, () => false);
+      console.log('DATA', ok);
     }
     if (ok) { await p.waitForTimeout(3000); await save('app'); } else { process.exitCode = 1; }
   } catch (e) { console.log('STOPPED', where(p), e.name); process.exitCode = 1; }

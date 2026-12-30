@@ -25,12 +25,14 @@ Screens:
                 Properties:
                   Fill: =RGBA(255, 255, 255, 1)
                   FillPortions: =0
-                  Height: =75
+                  Height: =128
                   LayoutAlignItems: =LayoutAlignItems.Center
                   LayoutDirection: =LayoutDirection.Horizontal
                   LayoutGap: =8
                   LayoutMinHeight: =16
                   LayoutMinWidth: =16
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  LayoutWrap: =true
                   PaddingBottom: =8
                   PaddingLeft: =8
                   PaddingRight: =8
@@ -70,6 +72,210 @@ Screens:
                           )
                         LayoutMinWidth: =140
                         Width: =140
+                  - ViewFilterContainer1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =240
+                      Children:
+                        - lblFilterView1:
+                            Control: ModernText
+                            Properties:
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="表示"
+                              Width: =72
+                              Wrap: =false
+                        - ddViewFilter1:
+                            Control: ModernDropdown
+                            Properties:
+                              AccessibleLabel: ="表示"
+                              Default: |-
+                                ={Value: "未完了"}
+                              ItemDisplayText: =ThisItem.Value
+                              Items: |-
+                                =Table({Value: "未完了"}, {Value: "期限超過"}, {Value: "完了・取消"})
+                              LayoutMinWidth: =160
+                              Width: =160
+                  - StatusFilterContainer1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =240
+                      Children:
+                        - lblFilterStatus1:
+                            Control: ModernText
+                            Properties:
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="状態"
+                              Width: =72
+                              Wrap: =false
+                        - ddStatusOpenFilter1:
+                            Control: ModernDropdown
+                            Properties:
+                              AccessibleLabel: ="状態"
+                              Default: |-
+                                ={Value: "すべて"}
+                              ItemDisplayText: =ThisItem.Value
+                              Items: |-
+                                =Table({Value: "すべて"}, {Value: "未着手"}, {Value: "作業中"}, {Value: "保留"}, {Value: "レビュー"})
+                              LayoutMinWidth: =160
+                              Visible: =ddViewFilter1.Selected.Value = "未完了" || ddViewFilter1.Selected.Value = "期限超過"
+                              Width: =160
+                        - ddStatusClosedFilter1:
+                            Control: ModernDropdown
+                            Properties:
+                              AccessibleLabel: ="状態"
+                              Default: |-
+                                ={Value: "すべて"}
+                              ItemDisplayText: =ThisItem.Value
+                              Items: |-
+                                =Table({Value: "すべて"}, {Value: "完了"}, {Value: "取消"})
+                              LayoutMinWidth: =160
+                              Visible: =ddViewFilter1.Selected.Value = "完了・取消"
+                              Width: =160
+                  - MineFilterContainer1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =240
+                      Children:
+                        - lblFilterMine1:
+                            Control: ModernText
+                            Properties:
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="対象"
+                              Width: =72
+                              Wrap: =false
+                        - ddMineFilter1:
+                            Control: ModernDropdown
+                            Properties:
+                              AccessibleLabel: ="対象"
+                              Default: |-
+                                ={Value: "すべて"}
+                              ItemDisplayText: =ThisItem.Value
+                              Items: |-
+                                =Table({Value: "すべて"}, {Value: "自分のタスク"})
+                              LayoutMinWidth: =160
+                              Width: =160
+                  - AssigneeFilterContainer1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =320
+                      Children:
+                        - lblFilterAssignee1:
+                            Control: ModernText
+                            Properties:
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="担当者"
+                              Width: =72
+                              Wrap: =false
+                        - txtAssigneeFilter1:
+                            Control: ModernTextInput
+                            Properties:
+                              AccessibleLabel: ="担当者"
+                              LayoutMinWidth: =240
+                              MaxLength: =255
+                              Placeholder: ="名前の先頭の文字を入力"
+                              TriggerOutput: =TriggerOutput.Delayed
+                              Width: =240
+                  - TitleSearchContainer1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FillPortions: =0
+                        Height: =40
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =8
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        Width: =320
+                      Children:
+                        - lblSearchTitle1:
+                            Control: ModernText
+                            Properties:
+                              FontWeight: =FontWeight.Semibold
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="作業内容"
+                              Width: =72
+                              Wrap: =false
+                        - txtTitleSearch1:
+                            Control: ModernTextInput
+                            Properties:
+                              AccessibleLabel: ="作業内容"
+                              LayoutMinWidth: =240
+                              MaxLength: =255
+                              Placeholder: ="先頭の文字を入力"
+                              TriggerOutput: =TriggerOutput.Delayed
+                              Width: =240
             - MainContainer1:
                 Control: GroupContainer
                 Variant: AutoLayout
@@ -203,9 +409,36 @@ Screens:
                         Height: =Parent.Height
                         Items: |-
                           =If(
-                              ddPriorityFilter1.Selected.Value = "すべて",
-                              'SharePoint List（タスク一覧）',
-                              Filter('SharePoint List（タスク一覧）', 優先度.Value = ddPriorityFilter1.Selected.Value)
+                              ddViewFilter1.Selected.Value = "完了・取消",
+                              Sort(
+                                  Filter(
+                                      'SharePoint List（タスク一覧）',
+                                      状態.Value = If(ddStatusClosedFilter1.Selected.Value = "すべて", "完了", ddStatusClosedFilter1.Selected.Value) ||
+                                      状態.Value = If(ddStatusClosedFilter1.Selected.Value = "すべて", "取消", ddStatusClosedFilter1.Selected.Value),
+                                      ddPriorityFilter1.Selected.Value = "すべて" || 優先度.Value = ddPriorityFilter1.Selected.Value,
+                                      ddMineFilter1.Selected.Value = "すべて" || 担当者メールアドレス = Lower(User().Email),
+                                      IsBlank(Trim(txtAssigneeFilter1.Text)) || StartsWith(担当者, Trim(txtAssigneeFilter1.Text)),
+                                      IsBlank(Trim(txtTitleSearch1.Text)) || StartsWith(タイトル, Trim(txtTitleSearch1.Text))
+                                  ),
+                                  期限,
+                                  SortOrder.Ascending
+                              ),
+                              Sort(
+                                  Filter(
+                                      'SharePoint List（タスク一覧）',
+                                      状態.Value = If(ddStatusOpenFilter1.Selected.Value = "すべて", "未着手", ddStatusOpenFilter1.Selected.Value) ||
+                                      状態.Value = If(ddStatusOpenFilter1.Selected.Value = "すべて", "作業中", ddStatusOpenFilter1.Selected.Value) ||
+                                      状態.Value = If(ddStatusOpenFilter1.Selected.Value = "すべて", "保留", ddStatusOpenFilter1.Selected.Value) ||
+                                      状態.Value = If(ddStatusOpenFilter1.Selected.Value = "すべて", "レビュー", ddStatusOpenFilter1.Selected.Value),
+                                      ddViewFilter1.Selected.Value = "未完了" || 期限 < Today(),
+                                      ddPriorityFilter1.Selected.Value = "すべて" || 優先度.Value = ddPriorityFilter1.Selected.Value,
+                                      ddMineFilter1.Selected.Value = "すべて" || 担当者メールアドレス = Lower(User().Email),
+                                      IsBlank(Trim(txtAssigneeFilter1.Text)) || StartsWith(担当者, Trim(txtAssigneeFilter1.Text)),
+                                      IsBlank(Trim(txtTitleSearch1.Text)) || StartsWith(タイトル, Trim(txtTitleSearch1.Text))
+                                  ),
+                                  期限,
+                                  SortOrder.Ascending
+                              )
                           )
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
@@ -218,7 +451,13 @@ Screens:
                             Properties:
                               BorderColor: =RGBA(230, 230, 230, 1)
                               BorderThickness: =1
-                              Fill: =RGBA(255, 255, 255, 1)
+                              Fill: |-
+                                =If(
+                                    !IsBlank(ThisItem.期限) && ThisItem.期限 < Today() &&
+                                    (ThisItem.状態.Value = "未着手" || ThisItem.状態.Value = "作業中" || ThisItem.状態.Value = "保留" || ThisItem.状態.Value = "レビュー"),
+                                    RGBA(253, 231, 233, 1),
+                                    RGBA(255, 255, 255, 1)
+                                )
                               Height: =Parent.TemplateHeight
                               LayoutAlignItems: =LayoutAlignItems.Center
                               LayoutDirection: =LayoutDirection.Horizontal
