@@ -51,7 +51,10 @@ MCPのツールが使えないときは、YAMLの編集までで止め、残り�
 
 - PnP PowerShellで `scripts/sharepoint/` に書く。サイトのURLは必ず引数で受け取る。
 - 既定では、変更内容を表示するだけにする。実際に変えるのは `-Apply` を付けたときだけにする。
-- `keieikikaku` に対しては、`-Apply` に加えて `-Production` がなければ止める。
+- 変えてよいサイトは、次の2つだけ。ほかのURLなら止める。URLは部分一致ではなく、全体の一致で判定する。
+  - 検証役: `https://yasutake1.sharepoint.com/sites/jouhoushisutemu_kensyou`
+  - 本番役: `https://yasutake1.sharepoint.com/sites/jouhousystem`
+- 本番役に対しては、`-Apply` に加えて `-Production` がなければ止める。
 - 変更の前に、今の列、選択肢、対象のタスクの値をファイルに書き出す。書き出す先はリポジトリの外にする。
 - 2回実行しても、結果が変わらないようにする。
 - パスワード、トークン、個人のメールアドレスを書かない。

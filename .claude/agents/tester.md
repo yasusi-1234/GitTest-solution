@@ -19,7 +19,10 @@ color: yellow
 テストは本物のListにデータを書き込む。次を必ず守る。
 
 - **開発者環境のアプリだけを使う。** app_id と environment_id は `.claude/skills/canvas-edit-sync-commit/SKILL.md` の「接続情報」による。
-- **操作の前に接続先を確かめる。** アプリを開いたときの通信に `sites/jouhousystem` があり、`keieikikaku` が無いことを、すべてのテストの共通処理で確かめる。違えば何も操作せずに失敗させる。
+- **操作の前に接続先を確かめる。** アプリを開いたときの通信で、「タスク一覧」の読み込み先が `docs/team-workflow.md` の「環境」にある**検証役**のサイト(`https://yasutake1.sharepoint.com/sites/jouhoushisutemu_kensyou`)とListだと、すべてのテストの共通処理で確かめる。違えば何も操作せずに失敗させる。
+  - `https://yasutake1.sharepoint.com/sites/jouhousystem` は**本番役**。ここにつながっていたら、必ず止める。
+  - サイトのURLとListのIDの両方を、部分一致ではなく全体の一致で判定する。名前が似ているので取り違えない。
+  - 検証役のListのIDが `docs/team-workflow.md` に未記入なら、テストを実行せず BLOCKED とする。
 - **作るタスクの作業内容は `[E2E]` で始める。** 変更・削除してよいのは、自分のテストが作った `[E2E]` のタスクだけ。後片付けもアプリの操作で行う。
 - **自動の再試行はしない**(`retries: 0`)。二重に登録するおそれがあり、不安定さも隠れる。
 - **リポジトリは公開されている。** サインイン状態、パスワード、実在の人のメールアドレスを、コード、記録、報告に書かない。`tests/e2e/.gitignore` で `node_modules/`、`test-results/`、`playwright-report/` を除外する。

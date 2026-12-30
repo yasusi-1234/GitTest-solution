@@ -7,7 +7,7 @@
 
 ## 改修前に知っておくこと
 
-- **アプリの接続先は、環境変数やコミットの説明が示す本番Listではない。** 正しい接続先は keieikikaku のListで、向け直しは未実施。(Q-1、ユーザー回答)
+- **アプリは、本番役である jouhousystem のListに直接つながっている。** 開発とテストには検証役のListを使う方針だが、切り替えは未実施。環境変数の既定値とコミットの説明が示すListは、どちらとも違い、使わない。(Q-1、ユーザー回答)
 - **デプロイされるのは `src/` で、画面の編集手順が更新するのは `canvas-src/` だけ。**(Q-2)
 - 環境変数は定義だけがあり、使われていない。(Q-4)
 
@@ -197,7 +197,7 @@ Listの実データ、選択肢の値、権限は、ソースからは確認不�
 | `ppt_SharePointList` | SharePoint List（タスク一覧） | `d10869f7-2135-47b3-b63c-48af42941d4c` | なし |
 
 - どちらもSharePointコネクタ用で、`ppt_SharePointList` は `ppt_SharePointURL` を親に持つ。
-- 既定値は、アプリの実際の接続先と違う。(Q-1)
+- 既定値は、アプリの実際の接続先と違う。検証役でも本番役でもない、使わないListを指しており、準備段階で変える。(Q-1)
 - 環境ごとの現在値は、ソースからは確認不可。
 
 (根拠: `src/environmentvariabledefinitions/` の各 `environmentvariabledefinition.xml`。「使用なし」の根拠は Q-4)
@@ -247,7 +247,7 @@ GitHub Actions の `Deploy solution (manual)` を手動で実行する。(根拠
 - 幅の指定(`FillPortions` または `Width`)を両方でそろえる。
 - 選択肢の列は `.Value`、日付の列は `Text(...)` で表示している。列の型は3章の表で確かめる。
 - 3章の表にある列は、アプリの定義にすでにある。List側に新しく作った列は、定義に無い。推測: Studioでデータソースを更新しないと式から参照できない。アプリが列の定義を保持しているため。
-- 正しい接続先は keieikikaku のListだが、アプリはまだ jouhousystem を向いている。(Q-1) もう一方のListに同じ列があるかは、ソースからは確認不可。
+- 列は、検証役と本番役(jouhousystem)の両方のListでそろえる。検証役のListは未作成。(Q-1)
 
 ### 絞り込みを変える
 
@@ -278,4 +278,4 @@ GitHub Actions の `Deploy solution (manual)` を手動で実行する。(根拠
 - YAMLの変更ではできない。接続情報はmsapp内にあり、データソースの追加はStudioで行う。(根拠: `.claude/skills/canvas-edit-sync-commit/SKILL.md` の「注意（スコープ外）」)
 - データソースの名前が変わると、`TaskGallery1.Items` の `タスク一覧`(2か所)も直す必要がある。
 - 変更後は `src/` を更新し、`cr059__17099.meta.xml` の `ConnectionReferences` で接続先を確かめる。
-- 向け先は keieikikaku のListで、環境変数 `ppt_SharePointURL` と `ppt_SharePointList` を経由する方針である。(Q-1、Q-4、ユーザー回答)
+- 向け先は、開発者環境では検証役、本番では本番役(jouhousystem)のListで、環境変数 `ppt_SharePointURL` と `ppt_SharePointList` を経由する方針である。(Q-1、Q-4、ユーザー回答)
