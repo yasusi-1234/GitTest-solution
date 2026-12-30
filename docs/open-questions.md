@@ -10,7 +10,7 @@
 
 - 種類: 食い違い
 - 状態: 確認済み
-- 回答(2026-12-30に変更、ユーザー): 本番役は jouhousystem の既存の「タスク一覧」、検証役は「情報システム部【検証用】」サイト(`https://yasutake1.sharepoint.com/sites/jouhoushisutemu_kensyou`)のList(未作成)。環境変数で切り替える。未実施。環境変数の既定値とコミットの説明にある keieikikaku は、この検証では使わない。
+- 回答(2026-12-30に変更、ユーザー): 本番役は jouhousystem の既存の「タスク一覧」、検証役は「情報システム部【検証用】」サイト(`https://yasutake1.sharepoint.com/sites/jouhoushisutemu_kensyou`)のList(2026-12-30に作成)。環境変数で切り替える。未実施。環境変数の既定値とコミットの説明にある keieikikaku は、この検証では使わない。
 - 事実:
   - アプリのデータソース `タスク一覧` は、サイト `https://yasutake1.sharepoint.com/sites/jouhousystem`、List `39d719be-e800-47b2-9e48-f24dc9fd128a` を直接指している。
   - 環境変数の既定値は、サイト `https://yasutake1.sharepoint.com/sites/keieikikaku`、List `d10869f7-2135-47b3-b63c-48af42941d4c` で、どちらもアプリの接続先と違う。
