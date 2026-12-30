@@ -1,0 +1,6 @@
+{
+  "name": "gittest-e2e",
+  "private": true,
+  "scripts": { "login": "node login.js", "test": "playwright test" },
+  "devDependencies": { "@playwright/test": "1.66.1" }
+}
