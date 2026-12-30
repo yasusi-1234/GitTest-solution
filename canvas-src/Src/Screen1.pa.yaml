@@ -205,7 +205,7 @@ Screens:
                           =If(
                               ddPriorityFilter1.Selected.Value = "すべて",
                               タスク一覧,
-                              Filter(タスク一覧, Priority.Value = ddPriorityFilter1.Selected.Value)
+                              Filter(タスク一覧, 優先度.Value = ddPriorityFilter1.Selected.Value)
                           )
                         LayoutMinHeight: =0
                         LayoutMinWidth: =0
@@ -242,7 +242,7 @@ Screens:
                                     PaddingLeft: =0
                                     PaddingRight: =0
                                     PaddingTop: =0
-                                    Text: =ThisItem.Title
+                                    Text: =ThisItem.タイトル
                                     Wrap: =false
                               - lblTaskStatus1:
                                   Control: ModernText
@@ -257,7 +257,7 @@ Screens:
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =14
-                                    Text: =ThisItem.Status.Value
+                                    Text: =ThisItem.状態.Value
                                     Wrap: =false
                               - lblTaskPriority1:
                                   Control: ModernText
@@ -272,7 +272,7 @@ Screens:
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =14
-                                    Text: =ThisItem.Priority.Value
+                                    Text: =ThisItem.優先度.Value
                                     Wrap: =false
                               - lblTaskAssignee1:
                                   Control: ModernText
@@ -287,7 +287,7 @@ Screens:
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =14
-                                    Text: =ThisItem.Assignee
+                                    Text: =ThisItem.担当者
                                     Wrap: =false
                               - lblTaskDueDate1:
                                   Control: ModernText
@@ -302,7 +302,7 @@ Screens:
                                     PaddingRight: =0
                                     PaddingTop: =0
                                     Size: =14
-                                    Text: =Text(ThisItem.DueDate, "yyyy-mm-dd")
+                                    Text: =Text(ThisItem.期限, "yyyy-mm-dd")
                                     Wrap: =false
                               - lblTaskIndex1:
                                   Control: ModernText
