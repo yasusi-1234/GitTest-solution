@@ -47,6 +47,7 @@ class Traffic {
     this.reads = [];     // Listのタスクを読む通信
     this.targets = [];   // 見えた接続先のすべて
     this.wrote = false;
+    this.guard = null;   // 書き込むテストだけが付ける見張り(lib/guard.js)。無ければ、書き込みを一切許さない
     this.byRequest = new Map();
     page.on('request', r => this.onRequest(r));
     page.on('response', r => { const e = this.byRequest.get(r.request()); if (!e) return;
@@ -70,6 +71,7 @@ class Traffic {
     const items = found.filter(f => f.items);
     if (!items.length) return;
     const method = (h['x-ms-request-method'] || r.method()).toUpperCase();
+    if (method !== 'GET' && this.guard) { this.guard.observed(r); return; }
     if (method !== 'GET') this.wrote = true;
     const entry = { found: items, done: false, failed: false, status: 0, result: null, next: items.some(f => Object.keys(f.params).some(k => /skip/i.test(k))) };
     this.byRequest.set(r, entry);
@@ -78,6 +80,10 @@ class Traffic {
   // 検証役のサイトとListだけにつながっているか。違えば操作の前に止める
   assertTestList() {
     if (this.wrote) throw new Error('停止: Listに書き込む通信があった');
+    if (this.guard) this.guard.assertClean();
+    this.assertTarget();
+  }
+  assertTarget() {
     if (!this.reads.length) throw new Error('停止: Listを読む通信が見えず、接続先を確かめられない');
     const bad = this.targets.filter(t => t.site !== TEST_SITE || t.list !== TEST_LIST);
     if (bad.length) {
@@ -86,4 +92,4 @@ class Traffic {
     }
   }
 }
-module.exports = { Traffic, maskValues, idOf, isIdRead };
+module.exports = { Traffic, maskValues, idOf, isIdRead, parse };

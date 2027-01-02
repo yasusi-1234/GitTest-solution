@@ -276,6 +276,38 @@ Screens:
                               Placeholder: ="先頭の文字を入力"
                               TriggerOutput: =TriggerOutput.Delayed
                               Width: =240
+                  - btnNewTask1:
+                      Control: Classic/Button
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        DisabledFill: =RGBA(242, 242, 241, 0)
+                        Fill: =RGBA(0, 120, 212, 1)
+                        FocusedBorderColor: =RGBA(50, 49, 48, 1)
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(16, 110, 190, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =Set(varEditMode, "New");
+                          Set(varEditId, Blank());
+                          Set(varEditState, "Loading");
+                          Navigate(EditScreen1, ScreenTransition.None)
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(16, 110, 190, 1)
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Text: ="新規登録"
+                        Width: =120
             - MainContainer1:
                 Control: GroupContainer
                 Variant: AutoLayout
@@ -308,7 +340,7 @@ Screens:
                         LayoutMinWidth: =0
                         PaddingBottom: =4
                         PaddingLeft: =12
-                        PaddingRight: =12
+                        PaddingRight: =26
                         PaddingTop: =4
                         Width: =Parent.Width
                       Children:
@@ -466,7 +498,7 @@ Screens:
                               PaddingLeft: =12
                               PaddingRight: =12
                               PaddingTop: =8
-                              Width: =Parent.TemplateWidth
+                              Width: =Parent.TemplateWidth - 14
                             Children:
                               - lblTaskTitle1:
                                   Control: ModernText
@@ -582,7 +614,7 @@ Screens:
                               PressedFill: =RGBA(0, 0, 0, 0.1)
                               Text: |-
                                 ="詳細を開く: " & ThisItem.タイトル
-                              Width: =Parent.TemplateWidth
+                              Width: =Parent.TemplateWidth - 14
             - FooterContainer1:
                 Control: GroupContainer
                 Variant: AutoLayout

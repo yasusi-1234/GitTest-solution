@@ -13,6 +13,9 @@ const PINK = 'rgb(253, 231, 233)', WHITE = 'rgb(255, 255, 255)';
 const todayJst = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
+// 一覧のスクロールする枠。登録・編集画面にある、社員の検索結果の枠は除く
+const LIST = '[data-control-part="gallery-window"]:not([data-control-name="AssigneeResultGallery1"] *)';
+
 // 接続が切れたことによる失敗。操作を始める前に限り、開き直してよい
 class Disconnected extends Error {}
 
@@ -78,7 +81,7 @@ class App {
 
   // 見えている行。項番と作業内容の両方を含む、いちばん内側の枠を1行とみなす
   async visibleRows() {
-    return this.frame.locator('[data-control-part="gallery-window"]').first().evaluate(win => {
+    return this.frame.locator(LIST).first().evaluate(win => {
       const q = n => `[data-control-name="${n}"]`;
       const top0 = win.getBoundingClientRect().top - win.scrollTop;
       const rows = [];
@@ -169,7 +172,7 @@ class App {
   // 一覧を上から下まで動かし、項番ごとに集める。画面の上からの順で返す。
   // loaded を付けると、始めに読み込まれていた行だけを見て、続きの読み込みは追わない(件数が多い表示用。設計書8.1)
   async rows({ loaded = false } = {}) {
-    const win = this.frame.locator('[data-control-part="gallery-window"]').first();
+    const win = this.frame.locator(LIST).first();
     const seen = new Map();
     const size = await win.evaluate(e => { e.scrollTop = 0; return [e.clientHeight, e.scrollHeight]; });
     if (size[0] < 64) throw new Error(`一覧の枠がつぶれていて、行が見えない(高さ ${size[0]}px、中身 ${size[1]}px)`);
@@ -194,7 +197,7 @@ class App {
   // 続きを読み込ませながら、本当の末尾まで集める(大量データ用)。固定時間は待たず、画面の範囲が行で埋まるのを待つ。
   // 続きの有無は、最後の通信の結果で決める。見落としは、呼び出し側が番号のそろい方で確かめる
   async rowsToEnd() {
-    const win = this.frame.locator('[data-control-part="gallery-window"]').first();
+    const win = this.frame.locator(LIST).first();
     const seen = new Map();
     const view = () => win.evaluate(e => ({ top: e.scrollTop, h: e.clientHeight, all: e.scrollHeight }));
     const move = d => win.evaluate((e, n) => { e.scrollTop += n; }, d);
@@ -250,18 +253,18 @@ class App {
 
   // 詳細画面の今の様子。文字が空の欄は高さが0になることがあるため、値は見えるかどうかと分けて返す
   async detail() {
-    return this.frame.locator('body').evaluate(body => {
+    return this.frame.locator('body').evaluate((body, LIST) => {
       const shown = e => !!e && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 0;
       const el = n => { const all = [...body.querySelectorAll(`[data-control-name="${n}"]`)]; return all.find(shown) || all[0]; };
       const read = n => ({ text: (el(n)?.innerText ?? '').trim(), shown: shown(el(n)) });
       const each = (names, f) => Object.fromEntries(Object.entries(names).map(([k, n]) => [k, f(n)]));
       const names = { title: 'Title', status: 'Status', priority: 'Priority', assignee: 'Assignee', due: 'DueDate', text: 'Text' };
       return {
-        screen: shown(el('lblDetailHeading1')), list: shown(body.querySelector('[data-control-part="gallery-window"]')),
+        screen: shown(el('lblDetailHeading1')), list: shown(body.querySelector(LIST)),
         message: read('lblDetailMessage1').text, body: shown(el('DetailBodyContainer1')),
         caps: each(names, n => read(`lblDetail${n}Cap1`)), values: each(names, n => read(`lblDetail${n}1`)),
       };
-    });
+    }, LIST);
   }
 
   // 詳細の読み込みが済むまで待つ。押した後に出た通信がすべて終わり、値かメッセージが出て、変わらなくなったら済んだとみなす
@@ -284,14 +287,14 @@ class App {
     }
   }
 
-  listScroll() { return this.frame.locator('[data-control-part="gallery-window"]').first().evaluate(e => Math.round(e.scrollTop)); }
+  listScroll() { return this.frame.locator(LIST).first().evaluate(e => Math.round(e.scrollTop)); }
 
   // 一覧の行(rows() の1件)を押して、詳細を開く。failing は、IDで絞った読み取りをわざと失敗させているときだけ付ける。
   // その場合、通信の失敗は呼び出し側が確かめる
   async openDetail(row, { failing = false } = {}) {
     this.traffic.assertTestList();
     if (!await this.c('btnTaskOpen1').count()) throw new Error('BLOCKED: btnTaskOpen1 が無い。今回の版が公開されていない');
-    await this.frame.locator('[data-control-part="gallery-window"]').first().evaluate((e, y) => {
+    await this.frame.locator(LIST).first().evaluate((e, y) => {
       if (y < e.scrollTop || y + 64 > e.scrollTop + e.clientHeight) e.scrollTop = Math.max(0, y - 80);
     }, row.y);
     await this.settle(this.traffic.reads.length, 400);
@@ -361,7 +364,7 @@ class App {
 
   // 見えている行のうち、押す部分が行の枠と1px以上ずれているもの
   async rowsNotCovered() {
-    return this.frame.locator('[data-control-part="gallery-window"]').first().evaluate(win => {
+    return this.frame.locator(LIST).first().evaluate(win => {
       const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
       const all = n => [...win.querySelectorAll(`[data-control-name="${n}"]`)].filter(e => e.getClientRects().length);
       const rows = all('TaskRowContainer1').map(box), buttons = all('btnTaskOpen1').map(e => box(e.querySelector('button')));
@@ -416,4 +419,4 @@ const test = base.test.extend({
   },
 });
 
-module.exports = { test, expect: base.expect, OPEN, CLOSED, T, PINK, WHITE, titles, find, color, requireBaseDate, requireSameDay };
+module.exports = { test, expect: base.expect, App, LIST, STATE, todayJst, addDays, OPEN, CLOSED, T, PINK, WHITE, titles, find, color, requireBaseDate, requireSameDay };

@@ -1,5 +1,6 @@
 // 段階3 edit の段階A(詳細画面)。条件は docs/design-edit.md 9.1。Listは読むだけで、書き込みがあれば lib が止める。
 // AC-7 は既存のテストをすべて動かすこと、AC-8 と AC-9 は手動(docs/manual-test-edit.md)
+// AC-6(ボタンは「一覧へ戻る」だけ)は、段階Bでボタンを加えたため外した(設計書 AC-25)
 const { test, expect, T, titles } = require('./lib/app');
 const { CONDITION_SOURCE } = require('./lib/env');
 const { maskValues, idOf } = require('./lib/traffic');
@@ -139,17 +140,4 @@ test('edit 3.3 読み込み中は、前のタスクの値が出ず、一覧へ�
   checkValues('読み込みの後', (await opened).detail, row);
   await expect.soft(app.c('btnDetailBack1').getByRole('button'), '読み込みの後の「一覧へ戻る」').toBeEnabled();
   expect(await titlesSeen(), '開いてから見えた作業内容').toEqual([row.title]);
-});
-
-// 段階Bで「編集」「削除」「新規登録」を加えると役目を終える。段階Bの実装のときに、このテストを消す(設計書 AC-25)
-test('edit AC-6 詳細のボタンは「一覧へ戻る」だけで、一覧に「新規登録」は無い', async ({ app }) => {
-  const rows = await app.rows({ loaded: true });
-  await expect.soft(app.c('btnNewTask1'), '一覧の btnNewTask1').toHaveCount(0);
-  await expect.soft(app.frame.getByText('新規登録'), '一覧の「新規登録」の文字').toHaveCount(0);
-
-  await app.openDetail(rows[0]);
-  const buttons = await app.frame.locator('body').evaluate(body => [...body.querySelectorAll('button, [role="button"], input[type="button"]')]
-    .filter(e => e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 0)
-    .map(e => `${e.closest('[data-control-name]')?.getAttribute('data-control-name') ?? '(アプリの部品ではない)'}: ${(e.innerText || e.value || '').trim()}`));
-  expect(buttons, '詳細画面に見えるボタン').toEqual(['btnDetailBack1: 一覧へ戻る']);
 });

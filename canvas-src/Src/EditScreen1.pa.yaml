@@ -1,0 +1,690 @@
+Screens:
+  EditScreen1:
+    Properties:
+      Fill: =RGBA(255, 255, 255, 1)
+      LoadingSpinnerColor: =RGBA(0, 120, 212, 1)
+      OnVisible: |-
+        =Set(varEditState, "Loading");
+        Set(varEditMessage, "");
+        Set(varSearchMessage, "");
+        Set(varSearching, false);
+        Set(varSaving, false);
+        Set(varLoadFailed, false);
+        Set(varEditBase, Blank());
+        Clear(colAssigneeResults);
+        If(
+            varEditMode = "Edit",
+            Refresh('SharePoint List（タスク一覧）');
+            Set(varEditBase, IfError(LookUp('SharePoint List（タスク一覧）', ID = varEditId), Set(varLoadFailed, true); Blank()))
+        );
+        Set(varAssigneeName, varEditBase.担当者);
+        Set(varAssigneeEmail, varEditBase.担当者メールアドレス);
+        Reset(txtEditTitle1);
+        Reset(ddEditStatus1);
+        Reset(ddEditPriority1);
+        Reset(dpEditDueDate1);
+        Reset(txtAssigneeSearch1);
+        Reset(txtEditDetail1);
+        Set(
+            varEditState,
+            If(
+                varEditMode = "New", "Ready",
+                varLoadFailed, "LoadError",
+                IsBlank(varEditBase), "NotFound",
+                (!IsBlank(varEditBase.担当者メールアドレス) && Lower(Trim(varEditBase.担当者メールアドレス)) = Lower(User().Email)) ||
+                Lower(varEditBase.登録者.Claims) = "i:0#.f|membership|" & Lower(User().Email), "Ready",
+                "Forbidden"
+            )
+        )
+    Children:
+      - EditScreenContainer1:
+          Control: GroupContainer
+          Variant: AutoLayout
+          Properties:
+            Fill: =RGBA(245, 245, 245, 1)
+            Height: =Parent.Height
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =16
+            PaddingBottom: =16
+            PaddingLeft: =16
+            PaddingRight: =16
+            PaddingTop: =16
+            Width: =Parent.Width
+          Children:
+            - EditHeaderContainer1:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Fill: =RGBA(255, 255, 255, 1)
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                Children:
+                  - lblEditHeading1:
+                      Control: ModernText
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        FontWeight: =FontWeight.Semibold
+                        Height: =28
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Size: =18
+                        Text: =If(varEditMode = "New", "タスクの登録", "タスクの編集")
+                        Width: =200
+                        Wrap: =false
+                  - btnSaveTask1:
+                      Control: Classic/Button
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        DisabledFill: =RGBA(242, 242, 241, 0)
+                        DisplayMode: =If(varEditState = "Ready" && !varSaving && !varSearching, DisplayMode.Edit, DisplayMode.Disabled)
+                        Fill: =RGBA(0, 120, 212, 1)
+                        FocusedBorderColor: =RGBA(50, 49, 48, 1)
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(16, 110, 190, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: |-
+                          =If(
+                              !varSaving && !varSearching,
+                              Set(
+                                  varEditMessage,
+                                  With(
+                                      {
+                                          wrong: Concat(
+                                              Filter(
+                                                  Table(
+                                                      {Name: "作業内容(255文字まで)", Ng: IsBlank(Trim(Substitute(txtEditTitle1.Text, UniChar(12288), " "))) || Len(txtEditTitle1.Text) > 255},
+                                                      {Name: "状態", Ng: IsBlank(ddEditStatus1.Selected.Value)},
+                                                      {Name: "優先度", Ng: IsBlank(ddEditPriority1.Selected.Value)},
+                                                      {Name: "担当者(社員から選ぶ)", Ng: IsBlank(varAssigneeName) || IsBlank(varAssigneeEmail)},
+                                                      {Name: "期限", Ng: IsBlank(dpEditDueDate1.SelectedDate)},
+                                                      {Name: "詳細(255文字まで)", Ng: Len(txtEditDetail1.Text) > 255}
+                                                  ),
+                                                  Ng
+                                              ),
+                                              Name,
+                                              "、"
+                                          )
+                                      },
+                                      If(IsBlank(wrong), "", "次の項目を確かめてください: " & wrong)
+                                  )
+                              );
+                              If(
+                                  IsBlank(varEditMessage),
+                                  Set(varSaving, true);
+                                  Set(varSaved, Blank());
+                                  Set(varLatest, Blank());
+                                  If(
+                                      varEditMode = "Edit",
+                                      Refresh('SharePoint List（タスク一覧）');
+                                      Set(
+                                          varLatest,
+                                          IfError(
+                                              LookUp('SharePoint List（タスク一覧）', ID = varEditId),
+                                              Set(varEditMessage, "最新の内容を読めないため、保存していません。もう一度お試しください。");
+                                              Blank()
+                                          )
+                                      );
+                                      If(
+                                          IsBlank(varEditMessage),
+                                          Set(
+                                              varEditMessage,
+                                              If(
+                                                  IsBlank(varLatest),
+                                                  "ほかの人がこのタスクを削除したため、保存していません。",
+                                                  varLatest.更新日時 <> varEditBase.更新日時,
+                                                  "ほかの人が先に変更したか、前の保存がすでに済んでいるため、保存していません。入力した内容を控えてから「取りやめ」を押し、最新の内容を見て編集し直してください。",
+                                                  !(
+                                                      (!IsBlank(varLatest.担当者メールアドレス) && Lower(Trim(varLatest.担当者メールアドレス)) = Lower(User().Email)) ||
+                                                      Lower(varLatest.登録者.Claims) = "i:0#.f|membership|" & Lower(User().Email)
+                                                  ),
+                                                  "担当者と登録者だけが編集できます。保存していません。",
+                                                  ""
+                                              )
+                                          )
+                                      )
+                                  );
+                                  If(
+                                      IsBlank(varEditMessage),
+                                      Set(
+                                          varSaved,
+                                          IfError(
+                                              If(
+                                                  varEditMode = "New",
+                                                  Patch(
+                                                      'SharePoint List（タスク一覧）',
+                                                      Defaults('SharePoint List（タスク一覧）'),
+                                                      {
+                                                          タイトル: TrimEnds(txtEditTitle1.Text),
+                                                          状態: {Value: ddEditStatus1.Selected.Value},
+                                                          優先度: {Value: ddEditPriority1.Selected.Value},
+                                                          担当者: varAssigneeName,
+                                                          担当者メールアドレス: Lower(Trim(varAssigneeEmail)),
+                                                          期限: dpEditDueDate1.SelectedDate,
+                                                          詳細: txtEditDetail1.Text
+                                                      }
+                                                  ),
+                                                  Patch(
+                                                      'SharePoint List（タスク一覧）',
+                                                      varLatest,
+                                                      {
+                                                          タイトル: TrimEnds(txtEditTitle1.Text),
+                                                          状態: {Value: ddEditStatus1.Selected.Value},
+                                                          優先度: {Value: ddEditPriority1.Selected.Value},
+                                                          担当者: varAssigneeName,
+                                                          担当者メールアドレス: Lower(Trim(varAssigneeEmail)),
+                                                          期限: dpEditDueDate1.SelectedDate,
+                                                          詳細: txtEditDetail1.Text
+                                                      }
+                                                  )
+                                              ),
+                                              Set(varEditMessage, "保存できませんでした。通信が切れたときは、保存だけ済んでいることがあります。一覧で確かめてから、やり直してください。");
+                                              Blank()
+                                          )
+                                      );
+                                      If(
+                                          IsBlank(varEditMessage) && IsBlank(varSaved.ID),
+                                          Set(varEditMessage, "保存できたかを確かめられません。一覧で確かめてください。")
+                                      )
+                                  );
+                                  If(
+                                      IsBlank(varEditMessage),
+                                      Set(varDetailId, varSaved.ID);
+                                      Set(varDetailState, "Loading");
+                                      Set(varDetailNotice, If(varEditMode = "New", "登録しました。", "保存しました。") & "一覧の絞り込みに合わないときは、一覧に出ません。");
+                                      Navigate(DetailScreen1, ScreenTransition.None),
+                                      Set(varSaving, false)
+                                  )
+                              )
+                          )
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(16, 110, 190, 1)
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Text: =If(varEditMode = "New", "登録する", "保存する")
+                        Width: =120
+                  - btnCancelEdit1:
+                      Control: Classic/Button
+                      Properties:
+                        AlignInContainer: =AlignInContainer.Center
+                        BorderColor: =RGBA(0, 0, 0, 0)
+                        Color: =RGBA(255, 255, 255, 1)
+                        DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                        DisabledColor: =RGBA(161, 159, 157, 1)
+                        DisabledFill: =RGBA(242, 242, 241, 0)
+                        DisplayMode: =If(varEditState = "Loading" || varSaving || varSearching, DisplayMode.Disabled, DisplayMode.Edit)
+                        Fill: =RGBA(0, 120, 212, 1)
+                        FocusedBorderColor: =RGBA(50, 49, 48, 1)
+                        FocusedBorderThickness: =2
+                        Font: =Font.'Segoe UI'
+                        HoverBorderColor: =RGBA(0, 0, 0, 0)
+                        HoverColor: =RGBA(255, 255, 255, 1)
+                        HoverFill: =RGBA(16, 110, 190, 1)
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                        OnSelect: =If(varEditMode = "New", Navigate(Screen1, ScreenTransition.None), Set(varDetailState, "Loading"); Navigate(DetailScreen1, ScreenTransition.None))
+                        PressedBorderColor: =RGBA(0, 0, 0, 0)
+                        PressedColor: =RGBA(255, 255, 255, 1)
+                        PressedFill: =RGBA(16, 110, 190, 1)
+                        RadiusBottomLeft: =0
+                        RadiusBottomRight: =0
+                        RadiusTopLeft: =0
+                        RadiusTopRight: =0
+                        Text: ="取りやめ"
+                        Width: =120
+            - lblEditMessage1:
+                Control: ModernText
+                Properties:
+                  AlignInContainer: =AlignInContainer.Stretch
+                  Height: =24
+                  LayoutMinHeight: =0
+                  LayoutMinWidth: =0
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =14
+                  Text: |-
+                    =Switch(
+                        varEditState,
+                        "Loading", "読み込んでいます。",
+                        "NotFound", "このタスクは見つかりません。削除された可能性があります。「取りやめ」を押してください。",
+                        "LoadError", "タスクを読めませんでした。「取りやめ」を押して、やり直してください。",
+                        "Forbidden", "担当者と登録者だけが編集できます。「取りやめ」を押してください。",
+                        If(varSaving, "保存しています。", varEditMessage)
+                    )
+            - EditBodyContainer1:
+                Control: GroupContainer
+                Variant: AutoLayout
+                Properties:
+                  Fill: =RGBA(255, 255, 255, 1)
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =12
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  LayoutOverflowY: =LayoutOverflow.Scroll
+                  PaddingBottom: =8
+                  PaddingLeft: =8
+                  PaddingRight: =8
+                  PaddingTop: =8
+                  RadiusBottomLeft: =8
+                  RadiusBottomRight: =8
+                  RadiusTopLeft: =8
+                  RadiusTopRight: =8
+                  Visible: =varEditState = "Ready"
+                Children:
+                  - EditTitleField1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =64
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblEditTitle1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="作業内容(必須)"
+                              Wrap: =false
+                        - txtEditTitle1:
+                            Control: ModernTextInput
+                            Properties:
+                              AccessibleLabel: ="作業内容(必須)"
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Default: =varEditBase.タイトル
+                              DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Height: =40
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              MaxLength: =255
+                  - EditChoiceRow1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =64
+                        LayoutAlignItems: =LayoutAlignItems.Center
+                        LayoutDirection: =LayoutDirection.Horizontal
+                        LayoutGap: =16
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - EditStatusField1:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              FillPortions: =0
+                              Height: =64
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =4
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =240
+                            Children:
+                              - lblEditStatus1:
+                                  Control: ModernText
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =13
+                                    Text: ="状態(必須)"
+                                    Wrap: =false
+                              - ddEditStatus1:
+                                  Control: ModernDropdown
+                                  Properties:
+                                    AccessibleLabel: ="状態(必須)"
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Default: |-
+                                      ={Value: If(varEditMode = "New", "未着手", varEditBase.状態.Value)}
+                                    DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Height: =40
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: |-
+                                      =Table({Value: "未着手"}, {Value: "作業中"}, {Value: "保留"}, {Value: "レビュー"}, {Value: "完了"}, {Value: "取消"})
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                        - EditPriorityField1:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              FillPortions: =0
+                              Height: =64
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =4
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =240
+                            Children:
+                              - lblEditPriority1:
+                                  Control: ModernText
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =13
+                                    Text: ="優先度(必須)"
+                                    Wrap: =false
+                              - ddEditPriority1:
+                                  Control: ModernDropdown
+                                  Properties:
+                                    AccessibleLabel: ="優先度(必須)"
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    Default: |-
+                                      ={Value: If(varEditMode = "New", "中", varEditBase.優先度.Value)}
+                                    DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Height: =40
+                                    ItemDisplayText: =ThisItem.Value
+                                    Items: |-
+                                      =Table({Value: "高"}, {Value: "中"}, {Value: "低"})
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                        - EditDueDateField1:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Center
+                              FillPortions: =0
+                              Height: =64
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =4
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              Width: =240
+                            Children:
+                              - lblEditDueDate1:
+                                  Control: ModernText
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    FontWeight: =FontWeight.Semibold
+                                    Height: =20
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =13
+                                    Text: ="期限(必須)"
+                                    Wrap: =false
+                              - dpEditDueDate1:
+                                  Control: ModernDatePicker
+                                  Properties:
+                                    AccessibleLabel: ="期限(必須)"
+                                    AlignInContainer: =AlignInContainer.Stretch
+                                    DefaultDate: =varEditBase.期限
+                                    DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Height: =40
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                  - EditAssigneeField1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =256
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblEditAssignee1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="担当者(必須)"
+                              Wrap: =false
+                        - lblEditAssigneeValue1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Height: =24
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =14
+                              Text: =If(IsBlank(varAssigneeName), "未選択", varAssigneeName & If(IsBlank(varAssigneeEmail), "(メールアドレスが無いため、選び直してください)", ""))
+                        - AssigneeSearchRow1:
+                            Control: GroupContainer
+                            Variant: AutoLayout
+                            Properties:
+                              FillPortions: =0
+                              Height: =40
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutGap: =8
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                            Children:
+                              - txtAssigneeSearch1:
+                                  Control: ModernTextInput
+                                  Properties:
+                                    AccessibleLabel: ="担当者の検索"
+                                    AlignInContainer: =AlignInContainer.Center
+                                    DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Height: =40
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    MaxLength: =255
+                                    Placeholder: ="名前の先頭の文字を入力"
+                                    Width: =240
+                              - btnAssigneeSearch1:
+                                  Control: Classic/Button
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(255, 255, 255, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(161, 159, 157, 1)
+                                    DisabledFill: =RGBA(242, 242, 241, 0)
+                                    DisplayMode: =If(varSaving || varSearching, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =RGBA(0, 120, 212, 1)
+                                    FocusedBorderColor: =RGBA(50, 49, 48, 1)
+                                    FocusedBorderThickness: =2
+                                    Font: =Font.'Segoe UI'
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(255, 255, 255, 1)
+                                    HoverFill: =RGBA(16, 110, 190, 1)
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    OnSelect: |-
+                                      =If(
+                                          !varSaving && !varSearching,
+                                          Clear(colAssigneeResults);
+                                          If(
+                                              IsBlank(Trim(txtAssigneeSearch1.Text)),
+                                              Set(varSearchMessage, "名前の先頭の文字を入力してください。"),
+                                              Set(varSearching, true);
+                                              Set(varSearchMessage, "");
+                                              IfError(
+                                                  ClearCollect(
+                                                      colAssigneeResults,
+                                                      ForAll(
+                                                          Filter(
+                                                              Office365ユーザー.SearchUserV2({searchTerm: Trim(txtAssigneeSearch1.Text), top: 20, isSearchTermRequired: true}).value,
+                                                              AccountEnabled && !IsBlank(UserPrincipalName) && !IsBlank(DisplayName)
+                                                          ),
+                                                          {Name: DisplayName, Email: Lower(UserPrincipalName), Department: Department}
+                                                      )
+                                                  ),
+                                                  Set(varSearchMessage, "社員を検索できませんでした。もう一度お試しください。")
+                                              );
+                                              If(
+                                                  IsBlank(varSearchMessage),
+                                                  Set(
+                                                      varSearchMessage,
+                                                      If(IsEmpty(colAssigneeResults), "見つかりません。", "下から選んでください。20人まで出ます。")
+                                                  )
+                                              );
+                                              Set(varSearching, false)
+                                          )
+                                      )
+                                    PressedBorderColor: =RGBA(0, 0, 0, 0)
+                                    PressedColor: =RGBA(255, 255, 255, 1)
+                                    PressedFill: =RGBA(16, 110, 190, 1)
+                                    RadiusBottomLeft: =0
+                                    RadiusBottomRight: =0
+                                    RadiusTopLeft: =0
+                                    RadiusTopRight: =0
+                                    Text: ="検索"
+                                    Width: =120
+                              - lblAssigneeSearchMessage1:
+                                  Control: ModernText
+                                  Properties:
+                                    AlignInContainer: =AlignInContainer.Center
+                                    Height: =20
+                                    LayoutMinHeight: =0
+                                    LayoutMinWidth: =0
+                                    PaddingBottom: =0
+                                    PaddingLeft: =0
+                                    PaddingRight: =0
+                                    PaddingTop: =0
+                                    Size: =13
+                                    Text: =varSearchMessage
+                                    Width: =400
+                                    Wrap: =false
+                        - AssigneeResultGallery1:
+                            Control: Gallery
+                            Variant: Vertical
+                            Properties:
+                              FillPortions: =0
+                              Height: =160
+                              Items: =colAssigneeResults
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              TemplateSize: =40
+                            Children:
+                              - btnAssigneePick1:
+                                  Control: Classic/Button
+                                  Properties:
+                                    Align: =Align.Left
+                                    BorderColor: =RGBA(0, 0, 0, 0)
+                                    Color: =RGBA(50, 49, 48, 1)
+                                    DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                                    DisabledColor: =RGBA(50, 49, 48, 1)
+                                    DisabledFill: =RGBA(0, 0, 0, 0)
+                                    DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                                    Fill: =RGBA(0, 0, 0, 0)
+                                    FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                                    FocusedBorderThickness: =2
+                                    Height: =Parent.TemplateHeight
+                                    HoverBorderColor: =RGBA(0, 0, 0, 0)
+                                    HoverColor: =RGBA(50, 49, 48, 1)
+                                    HoverFill: =RGBA(0, 0, 0, 0.05)
+                                    OnSelect: =Set(varAssigneeName, ThisItem.Name); Set(varAssigneeEmail, ThisItem.Email); Set(varSearchMessage, ""); Clear(colAssigneeResults)
+                                    PressedBorderColor: =RGBA(0, 0, 0, 0)
+                                    PressedColor: =RGBA(50, 49, 48, 1)
+                                    PressedFill: =RGBA(0, 0, 0, 0.1)
+                                    Text: =ThisItem.Name & " / " & ThisItem.Department & " / " & ThisItem.Email
+                                    Width: =Parent.TemplateWidth
+                  - EditDetailField1:
+                      Control: GroupContainer
+                      Variant: AutoLayout
+                      Properties:
+                        FillPortions: =0
+                        Height: =64
+                        LayoutAlignItems: =LayoutAlignItems.Stretch
+                        LayoutDirection: =LayoutDirection.Vertical
+                        LayoutGap: =4
+                        LayoutMinHeight: =0
+                        LayoutMinWidth: =0
+                      Children:
+                        - lblEditDetail1:
+                            Control: ModernText
+                            Properties:
+                              AlignInContainer: =AlignInContainer.Stretch
+                              FontWeight: =FontWeight.Semibold
+                              Height: =20
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =13
+                              Text: ="詳細"
+                              Wrap: =false
+                        - txtEditDetail1:
+                            Control: ModernTextInput
+                            Properties:
+                              AccessibleLabel: ="詳細"
+                              AlignInContainer: =AlignInContainer.Stretch
+                              Default: =varEditBase.詳細
+                              DisplayMode: =If(varSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                              Height: =40
+                              LayoutMinHeight: =0
+                              LayoutMinWidth: =0
+                              MaxLength: =255

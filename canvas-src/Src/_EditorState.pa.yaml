@@ -2,3 +2,4 @@ EditorState:
   ScreensOrder:
     - Screen1
     - DetailScreen1
+    - EditScreen1

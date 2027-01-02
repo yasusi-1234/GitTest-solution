@@ -1,14 +1,20 @@
 // 人がサインインするための画面を開き、状態をリポジトリの外に保存する。入力内容やURLのパラメーターは記録しない。
 // 保存先: 環境変数 E2E_STORAGE_STATE、無ければ %USERPROFILE%\.playwright-auth\gittest\state.json
 const { chromium } = require('@playwright/test');
-const path = require('path'), os = require('os'), fs = require('fs');
+const path = require('path'), os = require('os'), fs = require('fs'), dns = require('dns').promises;
 const OUT = process.env.E2E_STORAGE_STATE || path.join(os.homedir(), '.playwright-auth', 'gittest', 'state.json');
 const APP = 'https://apps.powerapps.com/play/e/0db1f4ed-2637-ebe6-b892-29f7067990b2/a/f4939ca5-63fb-440e-9f50-5e070e0a5a88';
 const SP = 'https://yasutake1.sharepoint.com/sites/';
 const MIN = 60 * 1000;
 const where = p => { try { const u = new URL(p.url()); return u.host + u.pathname; } catch { return '?'; } };
 (async () => {
-  const b = await chromium.launch({ channel: 'chrome', headless: false });
+  // このPCではIPv6の通信が切れることがあるため、次の2つはIPv4のアドレスで開く。証明書は、元の名前のまま確かめられる
+  const rules = [];
+  for (const h of ['yasutake1.sharepoint.com', 'content.powerapps.com']) {
+    const a = await dns.lookup(h, { family: 4 }).catch(() => null);
+    if (a) rules.push(`MAP ${h} ${a.address}`);
+  }
+  const b = await chromium.launch({ channel: 'chrome', headless: false, args: rules.length ? [`--host-resolver-rules=${rules.join(',')}`] : [] });
   // 保存済みの状態があれば引き継ぐ。切れていれば、画面でサインインし直す
   const c = await b.newContext({ locale: 'ja-JP', viewport: null, ...(fs.existsSync(OUT) ? { storageState: OUT } : {}) });
   const p = await c.newPage();
