@@ -27,6 +27,21 @@ function parse(source, text) {
   return out;
 }
 
+// IDの一致だけで絞った読み取りなら、そのID。ほかの条件が混ざるもの、条件の無いものは null
+const idOf = found => {
+  for (const f of found) {
+    const m = f.items && /^\(*\s*ID\s+eq\s+(\d+)(?:\.0+)?\s*\)*$/i.exec((f.params.$filter || '').trim());
+    if (m) return m[1];
+  }
+  return null;
+};
+// 送る前の通信が、IDで絞った読み取りか(AC-5で、それだけを失敗させるため)
+const isIdRead = r => {
+  const h = r.headers();
+  if (r.method() === 'OPTIONS' || (h['x-ms-request-method'] || r.method()).toUpperCase() !== 'GET') return false;
+  return idOf([...parse('url', r.url()), ...parse('header', h['x-ms-request-url'] || '')]) !== null;
+};
+
 class Traffic {
   constructor(page) {
     this.reads = [];     // Listのタスクを読む通信
@@ -71,4 +86,4 @@ class Traffic {
     }
   }
 }
-module.exports = { Traffic, maskValues };
+module.exports = { Traffic, maskValues, idOf, isIdRead };

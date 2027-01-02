@@ -558,6 +558,31 @@ Screens:
                                     Text: =Text(ThisItem.ID)
                                     Width: =40
                                     Wrap: =false
+                        - btnTaskOpen1:
+                            Control: Classic/Button
+                            Properties:
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              Color: =RGBA(0, 0, 0, 0)
+                              DisabledBorderColor: =RGBA(0, 0, 0, 0)
+                              DisabledColor: =RGBA(0, 0, 0, 0)
+                              DisabledFill: =RGBA(0, 0, 0, 0)
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FocusedBorderColor: =RGBA(0, 120, 212, 1)
+                              FocusedBorderThickness: =2
+                              Height: =Parent.TemplateHeight
+                              HoverBorderColor: =RGBA(0, 0, 0, 0)
+                              HoverColor: =RGBA(0, 0, 0, 0)
+                              HoverFill: =RGBA(0, 0, 0, 0.05)
+                              OnSelect: |-
+                                =Set(varDetailId, ThisItem.ID);
+                                Set(varDetailState, "Loading");
+                                Navigate(DetailScreen1, ScreenTransition.None)
+                              PressedBorderColor: =RGBA(0, 0, 0, 0)
+                              PressedColor: =RGBA(0, 0, 0, 0)
+                              PressedFill: =RGBA(0, 0, 0, 0.1)
+                              Text: |-
+                                ="詳細を開く: " & ThisItem.タイトル
+                              Width: =Parent.TemplateWidth
             - FooterContainer1:
                 Control: GroupContainer
                 Variant: AutoLayout

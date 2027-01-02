@@ -1,7 +1,7 @@
 const base = require('@playwright/test');
 const fs = require('fs');
 const { APP, STATE } = require('./env');
-const { Traffic } = require('./traffic');
+const { Traffic, isIdRead } = require('./traffic');
 
 const OPEN = ['未着手', '作業中', '保留', 'レビュー'];
 const CLOSED = ['完了', '取消'];
@@ -244,6 +244,130 @@ class App {
       if (!grown) break;
     }
     return [...seen.values()].sort((a, b) => a.y - b.y);
+  }
+
+  // ここから詳細画面用。settle、visibleRows、rows は一覧が見えている間だけ使えるので、詳細が出ている間は使わない
+
+  // 詳細画面の今の様子。文字が空の欄は高さが0になることがあるため、値は見えるかどうかと分けて返す
+  async detail() {
+    return this.frame.locator('body').evaluate(body => {
+      const shown = e => !!e && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 0;
+      const el = n => { const all = [...body.querySelectorAll(`[data-control-name="${n}"]`)]; return all.find(shown) || all[0]; };
+      const read = n => ({ text: (el(n)?.innerText ?? '').trim(), shown: shown(el(n)) });
+      const each = (names, f) => Object.fromEntries(Object.entries(names).map(([k, n]) => [k, f(n)]));
+      const names = { title: 'Title', status: 'Status', priority: 'Priority', assignee: 'Assignee', due: 'DueDate', text: 'Text' };
+      return {
+        screen: shown(el('lblDetailHeading1')), list: shown(body.querySelector('[data-control-part="gallery-window"]')),
+        message: read('lblDetailMessage1').text, body: shown(el('DetailBodyContainer1')),
+        caps: each(names, n => read(`lblDetail${n}Cap1`)), values: each(names, n => read(`lblDetail${n}1`)),
+      };
+    });
+  }
+
+  // 詳細の読み込みが済むまで待つ。押した後に出た通信がすべて終わり、値かメッセージが出て、変わらなくなったら済んだとみなす
+  async detailSettled(from, quiet = 500) {
+    const end = Date.now() + 45000;
+    let sig = null, since = Date.now();
+    for (;;) {
+      const d = await this.detail(), reads = this.traffic.reads.slice(from);
+      const why = !d.screen ? '詳細画面が出ない'
+        : d.message.startsWith('読み込んでいます') ? '読み込み中のまま'
+        : !reads.length ? 'Listを読む通信が出ない'
+        : reads.some(r => !r.done) ? 'Listを読む通信が終わらない'
+        : !d.body && !d.message ? '値もメッセージも出ない'
+        : d.body && !d.values.title.text ? '作業内容の値が出ない' : '';
+      const now = JSON.stringify([reads.length, d]);
+      if (why || now !== sig) { sig = now; since = Date.now(); }
+      if (!why && Date.now() - since >= quiet) return d;
+      if (Date.now() > end) throw new Error(`詳細の表示が済まない(${why || '変わり続けている'})`);
+      await this.page.waitForTimeout(100);
+    }
+  }
+
+  listScroll() { return this.frame.locator('[data-control-part="gallery-window"]').first().evaluate(e => Math.round(e.scrollTop)); }
+
+  // 一覧の行(rows() の1件)を押して、詳細を開く。failing は、IDで絞った読み取りをわざと失敗させているときだけ付ける。
+  // その場合、通信の失敗は呼び出し側が確かめる
+  async openDetail(row, { failing = false } = {}) {
+    this.traffic.assertTestList();
+    if (!await this.c('btnTaskOpen1').count()) throw new Error('BLOCKED: btnTaskOpen1 が無い。今回の版が公開されていない');
+    await this.frame.locator('[data-control-part="gallery-window"]').first().evaluate((e, y) => {
+      if (y < e.scrollTop || y + 64 > e.scrollTop + e.clientHeight) e.scrollTop = Math.max(0, y - 80);
+    }, row.y);
+    await this.settle(this.traffic.reads.length, 400);
+    const scroll = await this.listScroll(), from = this.traffic.reads.length;
+    await this.c('btnTaskOpen1').getByRole('button', { name: `詳細を開く: ${row.title}`, exact: true }).click();
+    const detail = await this.detailSettled(from);
+    if (!failing) this.assertReads(from);
+    this.traffic.assertTestList();
+    return { detail, reads: this.traffic.reads.slice(from), scroll };
+  }
+
+  // 「一覧へ戻る」を押し、一覧の行が出て落ち着くまで待つ。行が1件以上ある絞り込みで使う
+  async backToList() {
+    const from = this.traffic.reads.length;
+    await this.c('btnDetailBack1').getByRole('button').click();
+    await base.expect.poll(async () => { const d = await this.detail(); return d.list && !d.screen; },
+      { message: '一覧へ戻る', timeout: 15000 }).toBe(true);
+    await base.expect.poll(async () => (await this.visibleRows()).length, { message: '戻った一覧の行の数', timeout: 30000 }).toBeGreaterThan(0);
+    await this.settle(from);
+    this.traffic.assertTestList();
+  }
+
+  // IDで絞った読み取りだけに、エラー応答を返す。通信はListに届かない。使い終わったら必ず stop() を呼ぶ。
+  // 400 にするのは、切断や500番台だと、アプリが自動で送り直すおそれがあるため
+  async failIdReads() {
+    let hits = 0;
+    const match = u => /\/(apim|datasets|invoke)(\/|$)/i.test(u.pathname);
+    const handler = route => {
+      if (!isIdRead(route.request())) return route.fallback();
+      hits++;
+      return route.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ status: 400, message: 'E2E intended failure' }) });
+    };
+    await this.page.route(match, handler);
+    return { count: () => hits, stop: () => this.page.unroute(match, handler) };
+  }
+
+  // IDで絞った読み取りを、release() まで止めておく。読み込み中の画面を見るため。中身は変えない
+  async holdIdReads() {
+    let hits = 0, release;
+    const gate = new Promise(r => { release = r; });
+    const match = u => /\/(apim|datasets|invoke)(\/|$)/i.test(u.pathname);
+    const handler = async route => {
+      if (isIdRead(route.request())) { hits++; await gate; }
+      return route.fallback();
+    };
+    await this.page.route(match, handler);
+    return { count: () => hits, release, stop: async () => { release(); await this.page.unroute(match, handler); } };
+  }
+
+  // 詳細の値の枠が見えている間の作業内容を、画面の描き直しのたびに記録する。一瞬だけ出た値も見つけるため
+  async watchTitles() {
+    const body = this.frame.locator('body');
+    await body.evaluate(b => {
+      const win = b.ownerDocument.defaultView, seen = win.__e2eTitles = [];
+      const see = () => {
+        if (win.__e2eTitles !== seen) return;
+        for (const e of b.querySelectorAll('[data-control-name="lblDetailTitle1"]')) {
+          const t = e.innerText.trim();
+          if (t && e.checkVisibility({ visibilityProperty: true }) && e.getBoundingClientRect().height > 0 && seen.at(-1) !== t) seen.push(t);
+        }
+        win.requestAnimationFrame(see);
+      };
+      see();
+    });
+    return () => body.evaluate(b => { const win = b.ownerDocument.defaultView, s = win.__e2eTitles; win.__e2eTitles = null; return s; });
+  }
+
+  // 見えている行のうち、押す部分が行の枠と1px以上ずれているもの
+  async rowsNotCovered() {
+    return this.frame.locator('[data-control-part="gallery-window"]').first().evaluate(win => {
+      const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+      const all = n => [...win.querySelectorAll(`[data-control-name="${n}"]`)].filter(e => e.getClientRects().length);
+      const rows = all('TaskRowContainer1').map(box), buttons = all('btnTaskOpen1').map(e => box(e.querySelector('button')));
+      const bad = rows.filter(r => !buttons.some(b => b.every((v, i) => Math.abs(v - r[i]) <= 1)));
+      return { rows: rows.length, bad: bad.map(r => r.map(Math.round).join(',')) };
+    });
   }
 }
 
